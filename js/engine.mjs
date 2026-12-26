@@ -179,7 +179,7 @@ export function computeTour(input = {}) {
       segNettoHM: formatHM(s.segZeit * globalF),
     })),
     warnungen,
-    aufschluesselung: {
+    aufschluesselung: keineZeit ? null : {
       aufstiegZeit, abstiegZeit, gehzeitBasis, globalF,
       faktoren: {
         gewichtAuf: wf.auf, gewichtHoriz: wf.horiz, schneeSpur: fSchnee, hoehe: fHoehe,

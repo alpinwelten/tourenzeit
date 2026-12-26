@@ -10,8 +10,9 @@ const ASSETS = [
 self.addEventListener('install', (e) => {
   e.waitUntil(
     caches.open(CACHE)
-      // einzeln cachen, damit ein fehlendes Asset die Installation nicht abbricht
-      .then((c) => Promise.all(ASSETS.map((u) => c.add(u).catch(() => {}))))
+      // Alles oder nichts: Fehlt eine Datei (Funkloch), bleibt die alte Version samt
+      // Cache aktiv. Am HTTP-Cache vorbei, damit keine alten und neuen Dateien gemischt werden.
+      .then((c) => c.addAll(ASSETS.map((u) => new Request(u, { cache: 'reload' }))))
       .then(() => self.skipWaiting())
   );
 });

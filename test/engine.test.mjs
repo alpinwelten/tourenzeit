@@ -198,6 +198,7 @@ test('T1: bei Lawinenstufe 5 gibt es keine Zeit und keine Ankunft', () => {
   assert.equal(r.ankunft, null);
   for (const k of ['nettoHM', 'bruttoHM', 'aufstiegNettoHM', 'abstiegNettoHM', 'pauseAutoHM', 'pauseBenanntHM']) assert.equal(r[k], '–', k);
   assert.equal(r.segmente[0].segNettoHM, '–');
+  assert.equal(r.aufschluesselung, null);     // auch keine Teilzeiten
   assert.equal(computeTour({ ...baseInput, hmAuf: 1000, lawine: 's4' }).keineZeit, false);
 });
 
