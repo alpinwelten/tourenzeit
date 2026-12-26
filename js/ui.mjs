@@ -284,8 +284,7 @@ function buildInput() {
 function recompute() {
   const r = computeTour(buildInput());
   $('#netto').textContent = r.nettoHM;
-  $('#brutto').textContent = r.bruttoHM;
-  $('#bruttoLabel').textContent = r.keineZeit ? 'Keine Tour' : 'Tourdauer';
+  $('#brutto').textContent = r.keineZeit ? 'Keine Tour' : r.bruttoHM;
   const ankunftRow = $('#ankunftRow');
   if (r.ankunft) { ankunftRow.hidden = false; $('#ankunft').textContent = r.ankunft; }
   else ankunftRow.hidden = true;
@@ -441,7 +440,7 @@ function renderSummary(r) {
   html += `<div class="sum-total"><div class="leg-name">Tourdauer</div><div class="leg-time">${r.bruttoHM}</div></div>`;
   if (r.ankunft) html += legRow('Ankunft', `Start ${state.startzeit} Uhr`, r.ankunft);
   html += '<p class="sum-reserve">Ohne Zeitreserve gerechnet: immer einen Puffer einplanen.</p>';
-  html += `<div class="sum-meta">Tempo (${preset}): Aufstieg ${vAuf} Hm/h · Abstieg ${vAb} Hm/h · Horizontal ${vHoriz} km/h</div>`;
+  html += `<div class="sum-meta">Tempo (${preset}): Aufstieg ${vAuf} Hm/h, Abstieg ${vAb} Hm/h, Horizontal ${vHoriz} km/h</div>`;
   $('#summaryBody').innerHTML = html;
 }
 
