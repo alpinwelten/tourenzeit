@@ -112,6 +112,8 @@ export function computeTour(input = {}) {
   const gKg = Number(input.gewichtKg);
   const wf = weightFactors(Number.isFinite(gKg) ? gKg : cfg.weight.basislast, cfg.weight);
   const fSchnee = cfg.schneeSpur[input.schneeSpur] ?? 1;
+  // Skiabfahrt: Schnee und Spur bremsen weder Höhe noch Strecke
+  const fSchneeAb = isSki ? 1 : fSchnee;
   const fHoehe = hoeheFactor(input.mittlereHoehe, cfg.hoehe);
 
   // Etappen am Tag: Werte oben = Etappe 1, zusätzliche aus input.etappen (defensiv, geklemmt >= 0).
@@ -128,9 +130,9 @@ export function computeTour(input = {}) {
   let hmAufTotal = 0, hmAbTotal = 0, distAufTotal = 0, distAbTotal = 0;
   const segmente = segInput.map((s) => {
     const tAufAdj = (s.hmAuf / base.vAuf) * wf.auf * fSchnee * fHoehe;
-    const tAbAdj = (s.hmAb / vAb) * (isSki ? 1 : fSchnee); // Skitour-Abfahrt: kein Schnee-Bremsfaktor
+    const tAbAdj = (s.hmAb / vAb) * fSchneeAb;
     const tHorizAufAdj = (s.distAufKm / base.vHoriz) * wf.horiz * fSchnee;
-    const tHorizAbAdj = (s.distAbKm / base.vHoriz) * wf.horiz * fSchnee;
+    const tHorizAbAdj = (s.distAbKm / base.vHoriz) * wf.horiz * fSchneeAb;
     const aufZeit = davLeg(tAufAdj, tHorizAufAdj);
     const abZeit = davLeg(tAbAdj, tHorizAbAdj);
     aufstiegZeit += aufZeit; abstiegZeit += abZeit;

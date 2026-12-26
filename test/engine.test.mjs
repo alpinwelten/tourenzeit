@@ -205,3 +205,22 @@ test('T1: bei Lawinenstufe 5 gibt es keine Zeit und keine Ankunft', () => {
 test('T2: Pausen-Voreinstellung 7,5 min je Stunde', () => {
   assert.equal(DEFAULTS.pause.autoMinProStunde, 7.5);
 });
+
+// Skiabfahrt: Tiefschnee und Spurarbeit bremsen den Aufstieg, nicht die Abfahrt.
+// Vorher verdoppelte der Schneefaktor die Abfahrtsstrecke (1000 Hm/5 km: 2:50 h).
+// Vergleich: Munter (5 + 10) / 10 = 1:30 h; DAV-Richtwert ein Drittel der Aufstiegszeit.
+const skiTour = { hmAuf: 1000, distAufKm: 5, hmAb: 1000, distAbKm: 5, gewichtKg: 8, aktivitaet: 'skitour' };
+test('Skitour: Schnee und Spur verlängern die Abfahrt nicht', () => {
+  for (const schneeSpur of ['aper', 'wenigSpur', 'vielSpur', 'vielSpuranlage', 'tiefschneeSpuranlage']) {
+    assert.equal(computeTour({ ...skiTour, schneeSpur }).abstiegNettoHM, '1:35', schneeSpur);
+  }
+});
+test('Skitour: Tiefschnee bremst weiterhin den Aufstieg', () => {
+  assert.equal(computeTour({ ...skiTour, schneeSpur: 'tiefschneeSpuranlage' }).aufstiegNettoHM, '7:55');
+});
+test('Zu Fuß bremst Tiefschnee weiterhin auch den Abstieg', () => {
+  const fuss = { ...skiTour, aktivitaet: 'wandern' };
+  const aper = computeTour(fuss).aufschluesselung.abstiegZeit;
+  const tief = computeTour({ ...fuss, schneeSpur: 'tiefschneeSpuranlage' }).aufschluesselung.abstiegZeit;
+  assert.ok(Math.abs(tief - 2 * aper) < 1e-9);
+});

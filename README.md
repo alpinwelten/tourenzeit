@@ -18,7 +18,7 @@ Auf- und Abstieg werden als **getrennte Etappen** mit jeweils eigener Strecke ge
 **Erweiterungen** (Annahmen dieser App, keine DAV-Werte; einstellbar sind die Tempi und die Gewichtswerte):
 
 - **Rucksackgewicht (5–60 kg):** ab einer Basislast (Standard 8 kg) verlangsamt jedes Kilo den Aufstieg (≈ 1,8 %/kg, bei schweren Lasten progressiv nach Pandolf-Idee) und die Horizontalstrecke (+0,5 %/kg).
-- **Aktivität:** Wandern · Bergsteigen · Skitour (im Skitour-Modus zählt der Abstieg als schnelle Abfahrt).
+- **Aktivität:** Wandern · Bergsteigen · Skitour (im Skitour-Modus zählt der Abstieg als schnelle Abfahrt, Schnee und Spur bremsen nur den Aufstieg).
 - **Schnee & Spur:** von „aper" bis „Tiefschnee, Spuranlage nötig" (bis ×2,0).
 - **Lawinen-Gefahrenstufe (1–5):** je Stufe ein eigener Hinweis nach den Empfehlungen des SLF, bei Stufe 2 bis 4 dazu ein Zeitzuschlag für vorsichtigere Routenwahl. Bei **Stufe 5** gibt die App keine Zeit aus.
 - **Geländeschwierigkeit:** SAC-Wanderskala T1–T6.
