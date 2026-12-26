@@ -208,15 +208,28 @@ test('T2: Pausen-Voreinstellung 7,5 min je Stunde', () => {
 
 // Skiabfahrt: Tiefschnee und Spurarbeit bremsen den Aufstieg, nicht die Abfahrt.
 // Vorher verdoppelte der Schneefaktor die Abfahrtsstrecke (1000 Hm/5 km: 2:50 h).
-// Vergleich: Munter (5 + 10) / 10 = 1:30 h; DAV-Richtwert ein Drittel der Aufstiegszeit.
+// Vergleich: DAV-Richtwert ein Drittel der Aufstiegszeit; Munter (5 + 10) / 10 = 1:30 h.
 const skiTour = { hmAuf: 1000, distAufKm: 5, hmAb: 1000, distAbKm: 5, gewichtKg: 8, aktivitaet: 'skitour' };
 test('Skitour: Schnee und Spur verlängern die Abfahrt nicht', () => {
   for (const schneeSpur of ['aper', 'wenigSpur', 'vielSpur', 'vielSpuranlage', 'tiefschneeSpuranlage']) {
-    assert.equal(computeTour({ ...skiTour, schneeSpur }).abstiegNettoHM, '1:35', schneeSpur);
+    assert.equal(computeTour({ ...skiTour, schneeSpur }).abstiegNettoHM, '1:20', schneeSpur);
   }
 });
-test('Skitour: Tiefschnee bremst weiterhin den Aufstieg', () => {
-  assert.equal(computeTour({ ...skiTour, schneeSpur: 'tiefschneeSpuranlage' }).aufstiegNettoHM, '7:55');
+// DAV-Richtwert Skitour: 300–400 Hm/h und 4–5 km/h, je nach Spurarbeit.
+// Ohne Spurarbeit gilt der obere Wert, mit Spuranlage im Tiefschnee 300 Hm/h.
+test('Skitour: Aufstieg bleibt im DAV-Bereich und wird mit mehr Spurarbeit länger', () => {
+  const zeiten = ['aper', 'wenigSpur', 'vielSpur', 'vielSpuranlage', 'tiefschneeSpuranlage']
+    .map((schneeSpur) => computeTour({ ...skiTour, schneeSpur }).aufstiegNettoHM);
+  assert.deepEqual(zeiten, ['3:00', '3:09', '3:18', '3:36', '3:59']);
+});
+test('Skitour: eigenes Skitempo zählt, Gehtempo und SAC-Schalter nicht', () => {
+  const a = computeTour({ ...skiTour, config: { speeds: { vSkiAuf: 500 } } }).aufstiegNettoHM;
+  assert.equal(a, '2:30');
+  assert.equal(computeTour({ ...skiTour, useSac: true, config: { speeds: { vAuf: 100 } } }).aufstiegNettoHM, '3:00');
+});
+test('Zu Fuß bleibt die Schneerechnung unverändert', () => {
+  const r = computeTour({ ...skiTour, aktivitaet: 'wandern', schneeSpur: 'tiefschneeSpuranlage' });
+  assert.equal(r.aufstiegNettoHM, '7:55');
 });
 test('Zu Fuß bremst Tiefschnee weiterhin auch den Abstieg', () => {
   const fuss = { ...skiTour, aktivitaet: 'wandern' };

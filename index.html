@@ -264,9 +264,17 @@
                 <div class="field-head"><label>Horizontal</label><div class="field-value"><input class="val" aria-label="Horizontal km pro Stunde" type="number" inputmode="decimal" /><span class="unit">km/h</span></div></div>
                 <div class="field-controls"><button class="step" data-dir="-1" aria-label="Horizontaltempo verringern">−</button><input class="slider" type="range" aria-label="Horizontal km pro Stunde" /><button class="step" data-dir="1" aria-label="Horizontaltempo erhöhen">+</button></div>
               </div>
+              <div class="field param" data-cfg="speeds.vSkiAuf" data-min="100" data-max="1200" data-step="10">
+                <div class="field-head"><label>Aufstieg (Ski)</label><div class="field-value"><input class="val" aria-label="Aufstieg Ski Hm pro Stunde" type="number" inputmode="numeric" /><span class="unit">Hm/h</span></div></div>
+                <div class="field-controls"><button class="step" data-dir="-1" aria-label="Skiaufstiegstempo verringern">−</button><input class="slider" type="range" aria-label="Aufstieg Ski Hm pro Stunde" /><button class="step" data-dir="1" aria-label="Skiaufstiegstempo erhöhen">+</button></div>
+              </div>
               <div class="field param" data-cfg="speeds.vSki" data-min="600" data-max="3000" data-step="100">
                 <div class="field-head"><label>Abfahrt (Ski)</label><div class="field-value"><input class="val" aria-label="Abfahrt Ski Hm pro Stunde" type="number" inputmode="numeric" /><span class="unit">Hm/h</span></div></div>
                 <div class="field-controls"><button class="step" data-dir="-1" aria-label="Abfahrtstempo verringern">−</button><input class="slider" type="range" aria-label="Abfahrt Ski Hm pro Stunde" /><button class="step" data-dir="1" aria-label="Abfahrtstempo erhöhen">+</button></div>
+              </div>
+              <div class="field param" data-cfg="speeds.vSkiHoriz" data-min="2" data-max="7" data-step="0.5">
+                <div class="field-head"><label>Horizontal (Ski)</label><div class="field-value"><input class="val" aria-label="Horizontal Ski km pro Stunde" type="number" inputmode="decimal" /><span class="unit">km/h</span></div></div>
+                <div class="field-controls"><button class="step" data-dir="-1" aria-label="Horizontaltempo Ski verringern">−</button><input class="slider" type="range" aria-label="Horizontal Ski km pro Stunde" /><button class="step" data-dir="1" aria-label="Horizontaltempo Ski erhöhen">+</button></div>
               </div>
             </div>
 
@@ -307,6 +315,7 @@
 
     <footer class="app-footer">
       <p>Grundzeit nach DAV: 300 Hm/h auf, 500 Hm/h ab, 4 km/h eben.</p>
+      <p>Skitour ohne Spurarbeit: 400 Hm/h auf, 5 km/h eben, oberer DAV-Richtwert.</p>
       <p>Zuschläge für Rucksack, Schnee, Gelände und Wetter sowie die Pausen sind Annahmen dieser App, keine DAV-Werte.</p>
       <p>Planungshilfe ohne Gewähr.</p>
     </footer>

@@ -4,13 +4,19 @@
 // Witterungs-, Wind-, Sicherungs-, Lawinen-, Gruppen- und Höhenfaktoren + Pausen.
 
 export const DEFAULTS = {
-  speeds: { vAuf: 300, vAb: 500, vHoriz: 4, vSki: 1500 },
+  // Skitour: DAV nennt 300–400 Hm/h und 4–5 km/h je nach Spurarbeit; hier der Wert ohne Spurarbeit
+  speeds: { vAuf: 300, vAb: 500, vHoriz: 4, vSki: 1500, vSkiAuf: 400, vSkiHoriz: 5 },
   sac:    { vAuf: 400, vAb: 800, vHoriz: 4 },
   // Gewicht: Basislast ohne Aufschlag; linearer Anteil + progressiver Anteil (Pandolf-Idee)
   weight: { basislast: 8, pctPerKgAuf: 0.018, pctPerKgHoriz: 0.005, progAuf: 0.00013 },
   schneeSpur: {
     aper: 1.00, wenigSpur: 1.05, vielSpur: 1.15,
     vielSpuranlage: 1.60, tiefschneeSpuranlage: 2.00,
+  },
+  // Skitour: 1,33 führt von 400 auf 300 Hm/h (DAV-Bereich), die Stufen dazwischen sind Annahmen
+  schneeSpurSki: {
+    aper: 1.00, wenigSpur: 1.05, vielSpur: 1.10,
+    vielSpuranlage: 1.20, tiefschneeSpuranlage: 1.33,
   },
   hoehe: { schwelle: 2500, pctPer1000: 0.05, cap: 0.30 },
   aktivitaet: { wandern: 1.00, bergsteigen: 1.05, skitour: 1.00 },
@@ -106,12 +112,16 @@ export function computeTour(input = {}) {
   };
 
   const isSki = input.aktivitaet === 'skitour';
+  if (isSki) {
+    base.vAuf = sp(cfg.speeds.vSkiAuf, DEFAULTS.speeds.vSkiAuf);
+    base.vHoriz = sp(cfg.speeds.vSkiHoriz, DEFAULTS.speeds.vSkiHoriz);
+  }
   const vAb = isSki ? base.vSki : base.vAb;
 
   // komponentenspezifische Faktoren (gelten gleich für alle Etappen des Tages)
   const gKg = Number(input.gewichtKg);
   const wf = weightFactors(Number.isFinite(gKg) ? gKg : cfg.weight.basislast, cfg.weight);
-  const fSchnee = cfg.schneeSpur[input.schneeSpur] ?? 1;
+  const fSchnee = (isSki ? cfg.schneeSpurSki : cfg.schneeSpur)[input.schneeSpur] ?? 1;
   // Skiabfahrt: Schnee und Spur bremsen weder Höhe noch Strecke
   const fSchneeAb = isSki ? 1 : fSchnee;
   const fHoehe = hoeheFactor(input.mittlereHoehe, cfg.hoehe);

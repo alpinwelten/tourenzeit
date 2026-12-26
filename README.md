@@ -12,14 +12,14 @@ Optimiert für **iPhone & iPad**: zum Home-Bildschirm hinzufügen, eigenes Icon,
 
 ## Berechnungsmethode
 
-**Basis (DAV / SAC):** Aufstieg 300 Hm/h · Abstieg 500 Hm/h · Horizontal 4 km/h (optional **SAC** 400/800 Hm/h für Trainierte).
+**Basis (DAV / SAC):** Aufstieg 300 Hm/h · Abstieg 500 Hm/h · Horizontal 4 km/h (optional **SAC** 400/800 Hm/h für Trainierte). Skitour ohne Spurarbeit: Aufstieg 400 Hm/h, Horizontal 5 km/h, das obere Ende des DAV-Richtwerts für Skitouren (300–400 Hm/h, 4–5 km/h).
 Auf- und Abstieg werden als **getrennte Etappen** mit jeweils eigener Strecke gerechnet: pro Etappe wird der **kleinere von Höhen- und Streckenzeit halbiert und zum größeren addiert** (DAV-Regel), anschließend werden beide Etappen summiert. Das liefert getrennte **Auf-/Abstiegszeiten** und die Gesamt-Gehzeit.
 
 **Erweiterungen** (Annahmen dieser App, keine DAV-Werte; einstellbar sind die Tempi und die Gewichtswerte):
 
 - **Rucksackgewicht (5–60 kg):** ab einer Basislast (Standard 8 kg) verlangsamt jedes Kilo den Aufstieg (≈ 1,8 %/kg, bei schweren Lasten progressiv nach Pandolf-Idee) und die Horizontalstrecke (+0,5 %/kg).
 - **Aktivität:** Wandern · Bergsteigen · Skitour (im Skitour-Modus zählt der Abstieg als schnelle Abfahrt, Schnee und Spur bremsen nur den Aufstieg).
-- **Schnee & Spur:** von „aper" bis „Tiefschnee, Spuranlage nötig" (bis ×2,0).
+- **Schnee & Spur:** von „aper" bis „Tiefschnee, Spuranlage nötig" (zu Fuß bis ×2,0; auf Skitour bis ×1,33, das entspricht 300 Hm/h).
 - **Lawinen-Gefahrenstufe (1–5):** je Stufe ein eigener Hinweis nach den Empfehlungen des SLF, bei Stufe 2 bis 4 dazu ein Zeitzuschlag für vorsichtigere Routenwahl. Bei **Stufe 5** gibt die App keine Zeit aus.
 - **Geländeschwierigkeit:** SAC-Wanderskala T1–T6.
 - **Trittsicherheit & Material:** Steigeisen/Pickel, gelegentliches Sichern bis Seillängen (Sichern kostet am meisten Zeit).

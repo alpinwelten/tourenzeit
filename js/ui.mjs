@@ -417,10 +417,11 @@ function renderSummary(r) {
   const a = r.aufschluesselung;
   const pauseGesamt = formatHM(a.pauseAuto + a.pauseBenannt);
   const c = effConfig();
-  const vAuf = state.useSac ? c.sac.vAuf : c.speeds.vAuf;
-  const vAb = state.aktivitaet === 'skitour' ? c.speeds.vSki : (state.useSac ? c.sac.vAb : c.speeds.vAb);
-  const vHoriz = state.useSac ? c.sac.vHoriz : c.speeds.vHoriz;
-  const preset = state.useSac ? 'SAC' : 'DAV';
+  const isSki = state.aktivitaet === 'skitour';
+  const vAuf = isSki ? c.speeds.vSkiAuf : (state.useSac ? c.sac.vAuf : c.speeds.vAuf);
+  const vAb = isSki ? c.speeds.vSki : (state.useSac ? c.sac.vAb : c.speeds.vAb);
+  const vHoriz = isSki ? c.speeds.vSkiHoriz : (state.useSac ? c.sac.vHoriz : c.speeds.vHoriz);
+  const preset = isSki ? 'Skitour' : (state.useSac ? 'SAC' : 'DAV');
 
   let html = '';
   if (r.segmente.length > 1) {
