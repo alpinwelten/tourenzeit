@@ -3,7 +3,7 @@
 // Voraussetzung: Google Chrome installiert, oder Umgebungsvariable CHROME
 // zeigt auf das Browser-Binary. Aufruf:  node tools/generate-icons.mjs
 import { execFileSync } from 'node:child_process';
-import { writeFileSync, rmSync, mkdtempSync } from 'node:fs';
+import { readFileSync, writeFileSync, rmSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -32,9 +32,12 @@ for (const n of SIZES) {
   console.log(`icon-${n}.png`);
 }
 
-// Maskable: Motiv in der Safe-Zone (~80 %), Hintergrund voll deckend.
+// Maskable: Android schneidet rund zu. Größerer Ausschnitt statt Rand: Das Motiv steht bei 80 %,
+// Grund und angeschnittene Teile laufen in icon.svg über die 512er-Fläche hinaus.
+const weit = join(tmp, 'maskable.svg');
+writeFileSync(weit, readFileSync(svg, 'utf8').replace('viewBox="0 0 512 512"', 'viewBox="-64 -64 640 640"'));
 render(
-  `<!doctype html><meta charset=utf-8><body style="margin:0;background:#006064"><div style="width:512px;height:512px;display:flex;align-items:center;justify-content:center"><img src="file://${svg}" width=412 height=412></div></body>`,
+  `<!doctype html><meta charset=utf-8><body style="margin:0"><img src="file://${weit}" width=512 height=512 style="display:block"></body>`,
   join(root, 'icons', 'icon-maskable-512.png'), 512, 512);
 console.log('icon-maskable-512.png');
 
