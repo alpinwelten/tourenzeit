@@ -285,6 +285,7 @@ function recompute() {
   const r = computeTour(buildInput());
   $('#netto').textContent = r.nettoHM;
   $('#brutto').textContent = r.bruttoHM;
+  $('#bruttoLabel').textContent = r.keineZeit ? 'Keine Tour' : 'Tourdauer';
   const ankunftRow = $('#ankunftRow');
   if (r.ankunft) { ankunftRow.hidden = false; $('#ankunft').textContent = r.ankunft; }
   else ankunftRow.hidden = true;
@@ -411,7 +412,7 @@ function legRow(name, detail, time) {
 
 function renderSummary(r) {
   if (r.keineZeit) {
-    $('#summaryBody').innerHTML = '<p class="sum-reserve">Bei Lawinenstufe 5 gibt es keine Zeit.</p>';
+    $('#summaryBody').innerHTML = '<p class="sum-reserve">Keine Tour, deshalb keine Zeitberechnung.</p>';
     return;
   }
   const a = r.aufschluesselung;
@@ -440,14 +441,14 @@ function renderSummary(r) {
   html += `<div class="sum-total"><div class="leg-name">Tourdauer</div><div class="leg-time">${r.bruttoHM}</div></div>`;
   if (r.ankunft) html += legRow('Ankunft', `Start ${state.startzeit} Uhr`, r.ankunft);
   html += '<p class="sum-reserve">Ohne Zeitreserve gerechnet: immer einen Puffer einplanen.</p>';
-  html += `<div class="sum-meta">Tempo (${preset}): Aufstieg ${vAuf} Hm/h · Abstieg ${vAb} Hm/h · Horizontal ${vHoriz} km/h · Gewicht ${disp(state.gewichtKg)} kg</div>`;
+  html += `<div class="sum-meta">Tempo (${preset}): Aufstieg ${vAuf} Hm/h · Abstieg ${vAb} Hm/h · Horizontal ${vHoriz} km/h</div>`;
   $('#summaryBody').innerHTML = html;
 }
 
 let lastWarnHtml = null;
 function renderWarnungen(r) {
   const box = $('#warnungen');
-  const html = (r.warnungen || []).map((w) => `<div class="warn${r.keineZeit && w === LAWINE_HINWEIS.s5 ? ' critical' : ''}">${esc(w)}</div>`).join('');
+  const html = (r.warnungen || []).map((w) => `<div class="warn${r.keineZeit && w === LAWINE_HINWEIS.s5 ? ' critical' : ''}">${esc(w).replace('Keine Tour.', '<strong>Keine Tour.</strong>')}</div>`).join('');
   if (html === lastWarnHtml) return; // Live-Region nicht bei jedem Slider-Tick neu ansagen
   lastWarnHtml = html;
   if (!html) { box.hidden = true; box.innerHTML = ''; return; }

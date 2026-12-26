@@ -680,8 +680,12 @@ input[type="time"] { width: auto; min-width: 7.5em; padding-right: 14px; backgro
   -webkit-mask: var(--warn-mask) no-repeat center / contain;
   mask: var(--warn-mask) no-repeat center / contain;
 }
-.warn.critical { border-left-color: var(--critical); }
-.warn.critical::before { background: var(--critical); }
+.warn.critical { background: #FBE3E3; color: #7A1414; border-left: 6px solid #A31919; font-size: 15px; }
+.warn.critical::before { background: #A31919; }
+@media (prefers-color-scheme: dark) {
+  .warn.critical { background: #451A1A; color: #FBE3E3; border-left-color: #F4A0A0; }
+  .warn.critical::before { background: #F4A0A0; }
+}
 
 /* ---------- Footer ---------- */
 .app-footer { color: var(--meta); font-size: 13px; text-align: center; padding: 6px 8px 0; line-height: 1.5; }
