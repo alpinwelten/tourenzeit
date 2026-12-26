@@ -1,5 +1,5 @@
 // ui.mjs — DOM-Verdrahtung: liest Eingaben, ruft computeTour, rendert Ergebnis.
-import { computeTour, DEFAULTS, mergeConfig, formatHM } from './engine.mjs';
+import { computeTour, DEFAULTS, LAWINE_HINWEIS, mergeConfig, formatHM } from './engine.mjs';
 import { parseGpx } from './gpx.mjs';
 import { loadState, saveState, clearState } from './storage.mjs';
 
@@ -12,6 +12,7 @@ const num = (v) => {
 };
 const round2 = (v) => Math.round(v * 100) / 100;
 const disp = (v) => round2(v).toString();
+const dispDe = (v) => disp(num(v)).replace('.', ',');
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 const DEFAULT_STATE = {
@@ -19,7 +20,8 @@ const DEFAULT_STATE = {
   aktivitaet: 'wandern', schneeSpur: 'aper', lawine: 'na', gelaende: 'T1',
   sicherung: 'kein', witterung: [], wind: 'windstill', gruppe: 'solo', mittlereHoehe: 1500,
   etappen: [],
-  pauseAutoMinProStunde: 5, benanntePausen: [], startzeit: '', useSac: false, config: {},
+  pausenStand: 2, pauseAutoMinProStunde: DEFAULTS.pause.autoMinProStunde,
+  benanntePausen: [{ name: 'Gipfelpause', dauerMin: 30 }], startzeit: '', useSac: false, config: {},
 };
 
 let state = loadState(DEFAULT_STATE);
@@ -290,6 +292,9 @@ function recompute() {
   renderBreakdown(r);
   renderSummary(r);
   renderWarnungen(r);
+  // Derselbe Hinweis direkt an der Auswahl, dort wird die Stufe gesetzt
+  $('#lawineHinweis').textContent = LAWINE_HINWEIS[state.lawine] || '';
+  $('#lawineHinweis').hidden = !LAWINE_HINWEIS[state.lawine];
   renderLineal(r);
   updateSummaryChips(r);
   saveState(state);
@@ -304,7 +309,7 @@ function renderLineal(r) {
   const total = r.brutto;
   if (!Number.isFinite(total) || total <= 0) { el.hidden = true; el.innerHTML = ''; return; }
   el.hidden = false;
-  const globalF = a.gehzeitBasis > 0 ? r.netto / a.gehzeitBasis : 1;
+  const globalF = a.globalF;
   const seg = [
     { cls: 'ln-auf', t: a.aufstiegZeit * globalF },
     { cls: 'ln-ab', t: a.abstiegZeit * globalF },
@@ -353,10 +358,8 @@ function updateSummaryChips(r) {
     const shown = chips.slice(0, MAX);
     let html = shown.map((c) => chipHtml(c)).join('');
     if (chips.length > MAX) html += chipHtml('+' + (chips.length - MAX));
-    if (chips.length) {
-      const a = r.aufschluesselung;
-      const globalF = a.gehzeitBasis > 0 ? r.netto / a.gehzeitBasis : 1;
-      html += chipHtml('×' + globalF.toFixed(2).replace('.', ','), 'chip-faktor');
+    if (chips.length && !r.keineZeit) {
+      html += chipHtml('×' + r.aufschluesselung.globalF.toFixed(2).replace('.', ','), 'chip-faktor');
     }
     bed.innerHTML = html;
   }
@@ -364,9 +367,9 @@ function updateSummaryChips(r) {
   const pa = $('#pausenChips');
   if (pa) {
     const parts = [];
-    if (num(state.pauseAutoMinProStunde) !== 5) parts.push(disp(state.pauseAutoMinProStunde) + ' Min/Std');
+    if (num(state.pauseAutoMinProStunde) !== DEFAULT_STATE.pauseAutoMinProStunde) parts.push(dispDe(state.pauseAutoMinProStunde) + ' Min/Std');
     const n = (state.benanntePausen || []).length;
-    if (n) parts.push(n + ' geplant');
+    if (JSON.stringify(state.benanntePausen || []) !== JSON.stringify(DEFAULT_STATE.benanntePausen)) parts.push(n + ' geplant');
     pa.innerHTML = parts.map((c) => chipHtml(c)).join('');
   }
 
@@ -382,6 +385,8 @@ function updateSummaryChips(r) {
 function bdRow(label, value, neutral) { return `<div class="bd-row${neutral ? ' bd-neutral' : ''}"><span>${label}</span><strong>${value}</strong></div>`; }
 
 function renderBreakdown(r) {
+  $('.breakdown').hidden = r.keineZeit;
+  if (r.keineZeit) return;
   const a = r.aufschluesselung;
   const f = a.faktoren;
   let html = '<div class="bd-head">Gehzeit (vor globalen Faktoren)</div>';
@@ -405,6 +410,10 @@ function legRow(name, detail, time) {
 }
 
 function renderSummary(r) {
+  if (r.keineZeit) {
+    $('#summaryBody').innerHTML = '<p class="sum-reserve">Bei Lawinenstufe 5 gibt es keine Zeit.</p>';
+    return;
+  }
   const a = r.aufschluesselung;
   const pauseGesamt = formatHM(a.pauseAuto + a.pauseBenannt);
   const c = effConfig();
@@ -427,9 +436,10 @@ function renderSummary(r) {
     html += legRow('Abstieg', `${disp(r.hmAbTotal)} Hm · ${disp(r.distAbTotal)} km`, r.abstiegNettoHM);
     html += legRow('Gehzeit (netto)', 'Auf- + Abstieg', r.nettoHM);
   }
-  html += legRow('Pausen', `${num(state.pauseAutoMinProStunde)} Min/Std + geplant`, pauseGesamt);
+  html += legRow('Pausen', `${dispDe(state.pauseAutoMinProStunde)} Min/Std + geplant`, pauseGesamt);
   html += `<div class="sum-total"><div class="leg-name">Tourdauer</div><div class="leg-time">${r.bruttoHM}</div></div>`;
   if (r.ankunft) html += legRow('Ankunft', `Start ${state.startzeit} Uhr`, r.ankunft);
+  html += '<p class="sum-reserve">Ohne Zeitreserve gerechnet: immer einen Puffer einplanen.</p>';
   html += `<div class="sum-meta">Tempo (${preset}): Aufstieg ${vAuf} Hm/h · Abstieg ${vAb} Hm/h · Horizontal ${vHoriz} km/h · Gewicht ${disp(state.gewichtKg)} kg</div>`;
   $('#summaryBody').innerHTML = html;
 }
@@ -437,7 +447,7 @@ function renderSummary(r) {
 let lastWarnHtml = null;
 function renderWarnungen(r) {
   const box = $('#warnungen');
-  const html = (r.warnungen || []).map((w) => `<div class="warn">${esc(w)}</div>`).join('');
+  const html = (r.warnungen || []).map((w) => `<div class="warn${r.keineZeit && w === LAWINE_HINWEIS.s5 ? ' critical' : ''}">${esc(w)}</div>`).join('');
   if (html === lastWarnHtml) return; // Live-Region nicht bei jedem Slider-Tick neu ansagen
   lastWarnHtml = html;
   if (!html) { box.hidden = true; box.innerHTML = ''; return; }

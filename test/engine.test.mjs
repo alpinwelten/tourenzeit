@@ -170,3 +170,37 @@ test('computeTour: etappen als Nicht-Array wirft nicht', () => {
   assert.equal(r.segmente.length, 1);
   assert.ok(Number.isFinite(r.netto));
 });
+
+// ---------- Sicherheitsbefunde vom 26.12.2026 (T1, T2) ----------
+test('T1: jede Lawinenstufe hat einen eigenen Hinweis, „nicht relevant" keinen', () => {
+  const hinweis = (lawine) => computeTour({ ...baseInput, hmAuf: 500, distAufKm: 1, lawine }).warnungen;
+  assert.deepEqual(hinweis('na'), []);
+  const texte = ['s1', 's2', 's3', 's4', 's5'].map((s) => hinweis(s));
+  for (const [i, t] of texte.entries()) {
+    assert.equal(t.length, 1);
+    assert.ok(t[0].startsWith(`Lawinenstufe ${i + 1} `), t[0]);
+    assert.match(t[0], /SLF/);
+  }
+  assert.equal(new Set(texte.map((t) => t[0].replace(/\d/, ''))).size, 5);
+  assert.match(texte[2][0], /über 35°/);
+  assert.match(texte[3][0], /unter 30°/);
+  assert.match(texte[4][0], /Keine Tour/);
+});
+
+test('T1: bei Lawinenstufe 5 gibt es keine Zeit und keine Ankunft', () => {
+  const r = computeTour({
+    ...baseInput, hmAuf: 1000, distAufKm: 4, lawine: 's5', startzeit: '07:00',
+    benanntePausen: [{ name: 'Gipfel', dauerMin: 30 }],
+  });
+  assert.equal(r.keineZeit, true);
+  assert.equal(r.netto, null);
+  assert.equal(r.brutto, null);
+  assert.equal(r.ankunft, null);
+  for (const k of ['nettoHM', 'bruttoHM', 'aufstiegNettoHM', 'abstiegNettoHM', 'pauseAutoHM', 'pauseBenanntHM']) assert.equal(r[k], '–', k);
+  assert.equal(r.segmente[0].segNettoHM, '–');
+  assert.equal(computeTour({ ...baseInput, hmAuf: 1000, lawine: 's4' }).keineZeit, false);
+});
+
+test('T2: Pausen-Voreinstellung 7,5 min je Stunde', () => {
+  assert.equal(DEFAULTS.pause.autoMinProStunde, 7.5);
+});

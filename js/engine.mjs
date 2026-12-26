@@ -19,10 +19,22 @@ export const DEFAULTS = {
   wind: { windstill: 1.00, maessig: 1.05, stark: 1.15, sturm: 1.30 },
   // Trittsicherheit / Material (Sichern kostet am meisten Zeit)
   sicherung: { kein: 1.00, steigeisen: 1.08, seilGelegentlich: 1.20, seillaengen: 1.50 },
-  // Lawinen-Gefahrenstufe (Zeitzuschlag durch vorsichtigere Routenwahl)
-  lawine: { na: 1.00, s1: 1.00, s2: 1.02, s3: 1.08, s4: 1.20, s5: 1.30 },
+  // Lawinen-Gefahrenstufe (Zeitzuschlag durch vorsichtigere Routenwahl).
+  // Stufe 5 hat keinen Faktor: Dort gibt die App keine Zeit aus.
+  lawine: { na: 1.00, s1: 1.00, s2: 1.02, s3: 1.08, s4: 1.20 },
   gruppe: { solo: 1.00, klein: 1.05, gross: 1.15, heterogen: 1.25 },
-  pause: { autoMinProStunde: 5 },
+  pause: { autoMinProStunde: 7.5 },
+};
+
+// Hinweise je Lawinen-Gefahrenstufe, gekürzt nach den Empfehlungen des SLF für
+// Personen außerhalb gesicherter Gebiete (slf.ch, Gefahrenstufen, Abruf 26.12.2026).
+// Gradangaben nach den SLF-Definitionen: mäßig steil < 30°, sehr steil > 35°.
+export const LAWINE_HINWEIS = {
+  s1: 'Lawinenstufe 1 (gering, nach SLF): Extrem steile Hänge einzeln befahren. Absturzgefahr beachten.',
+  s2: 'Lawinenstufe 2 (mäßig, nach SLF): Route vorsichtig wählen. Sehr steile Hänge (über 35°) einzeln befahren. Besondere Vorsicht bei Altschneeproblem.',
+  s3: 'Lawinenstufe 3 (erheblich, nach SLF): Für Wintersportler die kritischste Situation. Sehr steile Hänge (über 35°) in den Lagen meiden, die der Lawinenbericht nennt. Unerfahrene bleiben auf geöffneten Abfahrten und Routen.',
+  s4: 'Lawinenstufe 4 (groß, nach SLF): Nur mäßig steiles Gelände (unter 30°). Auslaufbereiche sehr großer Lawinen beachten. Unerfahrene bleiben auf geöffneten Abfahrten und Routen.',
+  s5: 'Lawinenstufe 5 (sehr groß): Keine Tour. Das SLF empfiehlt, auf Schneesport abseits geöffneter Abfahrten und Routen zu verzichten. Die App zeigt deshalb keine Zeit.',
 };
 
 // Tiefe Zusammenführung von Default-Config und partiellen User-Overrides.
@@ -136,27 +148,28 @@ export function computeTour(input = {}) {
   const fLaw = cfg.lawine[input.lawine] ?? 1;
   const fGrp = cfg.gruppe[input.gruppe] ?? 1;
 
-  const globalF = fAkt * fGel * fWit * fWind * fSich * fLaw * fGrp;
+  // Lawinenstufe 5: keine Zeit. NaN läuft durch alle Zeiten und wird als „–" angezeigt.
+  const keineZeit = input.lawine === 's5';
+  const globalF = keineZeit ? NaN : fAkt * fGel * fWit * fWind * fSich * fLaw * fGrp;
   const netto = gehzeitBasis * globalF;
 
   const autoMin = input.pauseAutoMinProStunde ?? cfg.pause.autoMinProStunde;
   const pauseAuto = netto * (autoMin / 60);
-  const pauseBenannt = (input.benanntePausen || [])
+  const pauseBenannt = keineZeit ? NaN : (input.benanntePausen || [])
     .reduce((s, p) => s + (Number(p.dauerMin) || 0), 0) / 60;
   const brutto = netto + pauseAuto + pauseBenannt;
-  const ankunft = input.startzeit ? addHours(input.startzeit, brutto) : null;
+  const ankunft = input.startzeit && !keineZeit ? addHours(input.startzeit, brutto) : null;
 
   // Sicherheits-Hinweise
   const warnungen = [];
-  if (['s3', 's4', 's5'].includes(input.lawine)) {
-    warnungen.push(`Lawinen-Gefahrenstufe ${input.lawine.slice(1)} – Hangneigung & Routenwahl kritisch prüfen.`);
-  }
+  if (LAWINE_HINWEIS[input.lawine]) warnungen.push(LAWINE_HINWEIS[input.lawine]);
   if (input.wind === 'stark' || input.wind === 'sturm') {
     warnungen.push('Starker Wind/Sturm – Windchill, Kälte und Balance beachten.');
   }
 
   return {
-    netto, brutto, ankunft,
+    keineZeit,
+    netto: keineZeit ? null : netto, brutto: keineZeit ? null : brutto, ankunft,
     nettoHM: formatHM(netto), bruttoHM: formatHM(brutto),
     pauseAutoHM: formatHM(pauseAuto), pauseBenanntHM: formatHM(pauseBenannt),
     aufstiegNettoHM: formatHM(aufstiegZeit * globalF), abstiegNettoHM: formatHM(abstiegZeit * globalF),
@@ -167,7 +180,7 @@ export function computeTour(input = {}) {
     })),
     warnungen,
     aufschluesselung: {
-      aufstiegZeit, abstiegZeit, gehzeitBasis,
+      aufstiegZeit, abstiegZeit, gehzeitBasis, globalF,
       faktoren: {
         gewichtAuf: wf.auf, gewichtHoriz: wf.horiz, schneeSpur: fSchnee, hoehe: fHoehe,
         aktivitaet: fAkt, gelaende: fGel, witterung: fWit, wind: fWind,

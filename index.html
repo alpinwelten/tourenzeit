@@ -165,6 +165,7 @@
                 <option value="s4">4 – groß</option>
                 <option value="s5">5 – sehr groß</option>
               </select>
+              <p id="lawineHinweis" class="hint-text" hidden></p>
             </div>
 
             <div class="row">
@@ -230,7 +231,7 @@
           <div class="section-body">
             <div class="row inline">
               <label class="row-label" for="pauseAuto">Automatische Pause</label>
-              <div class="field-value"><input id="pauseAuto" type="number" inputmode="numeric" value="5" /><span class="unit">Min/Std</span></div>
+              <div class="field-value"><input id="pauseAuto" type="number" inputmode="decimal" min="0" step="0.5" value="7.5" /><span class="unit">Min/Std</span></div>
             </div>
 
             <div class="row">
@@ -305,7 +306,9 @@
     </div>
 
     <footer class="app-footer">
-      <p>Berechnung nach DAV-Methode (300/500/4 Hm·km/h) · erweitert um Gewicht &amp; Bedingungen · Planungshilfe ohne Gewähr</p>
+      <p>Grundzeit nach DAV: 300 Hm/h auf, 500 Hm/h ab, 4 km/h eben.</p>
+      <p>Zuschläge für Rucksack, Schnee, Gelände und Wetter sowie die Pausen sind Annahmen dieser App, keine DAV-Werte.</p>
+      <p>Planungshilfe ohne Gewähr.</p>
     </footer>
   </div>
 
